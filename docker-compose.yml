@@ -1,0 +1,36 @@
+services:
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+
+    environment:
+      - SERVICES=sqs,dynamodb
+      - DEBUG=1
+
+    ports:
+      - "4566:4566"
+
+    volumes:
+      - "./infra/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh"
+
+  processor:
+    build:
+      context: ./services/processor
+
+    container_name: processor
+
+    depends_on:
+      - localstack
+
+  aggregator:
+    build:
+      context: ./services/aggregator
+
+    container_name: aggregator
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - localstack
